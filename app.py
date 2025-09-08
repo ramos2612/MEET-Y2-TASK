@@ -35,7 +35,7 @@ def signUp():
       user = {'email' : email, 'username': username, 'conversation': {}}
       session['user'] = auth.create_user_with_email_and_password(email, password)
       db.child('Users').child(session['user']['localId']).set(user)
-      return redirect(url_for('/'))
+      return redirect(url_for('weather'))
     except:
       return redirect(url_for("error"))
   return render_template("signUp.html")
@@ -47,12 +47,19 @@ def signIn():
     password = request.form['password']
     try:
       session['user'] = auth.sign_in_with_email_and_password(email, password)
-      return redirect(url_for('/'))
+      return redirect(url_for('weather'))
     except:
       return redirect(url_for("error"))
   return render_template("signIn.html")
 
-
+@app.route('/sign-out')
+def signOut():
+  if 'user' in session:
+    del session['user']
+  return redirect(url_for('signIn'))
+@app.route('/error')
+def error():
+  return render_template("error.html")
 @app.route('/', methods=['GET','POST'])
 def weather():
   if 'user' not in session:
